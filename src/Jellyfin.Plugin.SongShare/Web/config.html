@@ -1,0 +1,35 @@
+<div id="SongSharePage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+  <div data-role="content"><div class="content-primary">
+    <form id="SongShareForm">
+      <h2 class="sectionTitle">Song Share</h2>
+      <div class="inputContainer">
+        <input is="emby-input" type="number" id="SongShareMinutes" min="1" max="10080" required label="Minutes a new link works">
+        <div class="fieldDescription">60 is one hour, 1440 is one day, 10080 (a week) is the most.</div>
+      </div>
+      <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="SongSharePublic"><span>Also answer public internet addresses</span></label>
+      <div class="fieldDescription">Off: links open only from private and Tailscale addresses. Leave it off unless you mean to publish songs.</div>
+      <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+      <p>Active links: <b id="SongShareCount">?</b></p>
+      <button is="emby-button" type="button" id="SongShareRevoke" class="raised block"><span>Cancel every active link</span></button>
+    </form>
+  </div></div>
+  <script>
+  (() => {
+    const id = 'd52552bf-1e1b-4e4c-9588-47bbfd555895', page = document.querySelector('#SongSharePage'), at = s => page.querySelector(s);
+    const count = () => ApiClient.getJSON(ApiClient.getUrl('SongShare/Admin/Count')).then(n => { at('#SongShareCount').textContent = n; });
+    page.addEventListener('pageshow', () => {
+      ApiClient.getPluginConfiguration(id).then(c => { at('#SongShareMinutes').value = c.LinkMinutes; at('#SongSharePublic').checked = c.AllowPublicAddresses; });
+      count();
+    });
+    at('#SongShareForm').addEventListener('submit', e => {
+      e.preventDefault();
+      ApiClient.getPluginConfiguration(id).then(c => {
+        c.LinkMinutes = Number(at('#SongShareMinutes').value); c.AllowPublicAddresses = at('#SongSharePublic').checked;
+        return ApiClient.updatePluginConfiguration(id, c);
+      }).then(Dashboard.processPluginConfigurationUpdateResult);
+    });
+    at('#SongShareRevoke').addEventListener('click', () => ApiClient.ajax({ type: 'DELETE', url: ApiClient.getUrl('SongShare/Admin/Shares') })
+      .then(count, () => Dashboard.alert('The links could not be cancelled for good. Check the disk space and permissions of Jellyfin\'s data folder, then try again.')));
+  })();
+  </script>
+</div>

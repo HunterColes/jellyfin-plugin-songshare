@@ -1,0 +1,5 @@
+#!/bin/sh
+# Runs dotnet in the .NET 10 SDK container, so the machine needs only Docker. Usage: tools/dn build|test|publish ...
+root=$(cd "$(dirname "$0")/.." && pwd)
+exec docker run --rm --cpus 4 --memory 5g -v "$root:/src" -v songshare-nuget:/root/.nuget -w /src \
+    -e DOTNET_CLI_TELEMETRY_OPTOUT=1 -e DOTNET_NOLOGO=1 mcr.microsoft.com/dotnet/sdk:10.0 dotnet "$@"

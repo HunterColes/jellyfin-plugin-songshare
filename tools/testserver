@@ -1,0 +1,29 @@
+#!/bin/sh
+# A throwaway Jellyfin 12.4 on http://127.0.0.1:18096 with this plugin, three made-up songs and test users.
+# Usage: tools/testserver up|down. State lives in .testserver/ (git-ignored), passwords in .testserver/env.
+set -e
+cd "$(dirname "$0")/.."
+name=songshare-test image=jellyfin/jellyfin:12.4
+down() { docker rm -f $name >/dev/null 2>&1 || true
+         [ ! -d .testserver ] || docker run --rm --entrypoint rm -v "$PWD:/w" $image -rf /w/.testserver; }
+case "$1" in
+down) down ;;
+up)
+    down
+    tools/dn publish src/Jellyfin.Plugin.SongShare -c Release -o /src/dist
+    mkdir -p .testserver/config/plugins/SongShare .testserver/media/Artist/Album
+    cp dist/Jellyfin.Plugin.SongShare.dll .testserver/config/plugins/SongShare/
+    ff() { docker run --rm --entrypoint /usr/lib/jellyfin-ffmpeg/ffmpeg -v "$PWD/.testserver/media:/m" $image -v error "$@"; }
+    tone() { ff -f lavfi -i "sine=frequency=$1:duration=20" -metadata artist='Test Artist' -metadata album='Test Album' \
+                -metadata title="$2" -metadata track="$3" $5 "/m/Artist/Album/$4"; }
+    tone 440 'Clair de <b>Lune</b>' 1 1.mp3
+    tone 550 'Second Song' 2 2.flac
+    tone 660 'Lossless Apple' 3 3.m4a '-c:a alac'
+    ff -f lavfi -i color=c=teal:s=600x600 -frames:v 1 /m/Artist/Album/cover.jpg
+    printf 'ADMIN_PW=%s\nUSER_PW=%s\n' "$(openssl rand -hex 12)" "$(openssl rand -hex 12)" > .testserver/env
+    chmod 600 .testserver/env
+    docker run -d --name $name --memory 2g --cpus 4 -p 127.0.0.1:18096:8096 \
+        -v "$PWD/.testserver/config:/config" -v "$PWD/.testserver/media:/media:ro" $image >/dev/null
+    python3 tools/testserver_setup.py ;;
+*) sed -n 2,4p "$0"; exit 2 ;;
+esac
