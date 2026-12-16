@@ -1,0 +1,21 @@
+[
+  {
+    "guid": "d52552bf-1e1b-4e4c-9588-47bbfd555895",
+    "name": "Song Share",
+    "overview": "Copy a link to one song. It expires by itself and never holds your access token.",
+    "description": "Adds \"Copy song link\" to a song's menu in the web interface. The link opens a small page with the cover and a player, needs no account, opens only that song, and expires after an hour. Links answer only your home network and Tailscale unless you choose otherwise.",
+    "owner": "HunterColes",
+    "category": "Music",
+    "imageUrl": "https://raw.githubusercontent.com/HunterColes/jellyfin-plugin-songshare/main/docs/images/thumb.png",
+    "versions": [
+      {
+        "version": "0.1.1.0",
+        "changelog": "First public release.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/HunterColes/jellyfin-plugin-songshare/releases/download/v0.1.1/songshare-v0.1.1.zip",
+        "checksum": "829e0ebf44103b043d542fbf2316c58c",
+        "timestamp": "2026-12-16T18:59:47Z"
+      }
+    ]
+  }
+]
