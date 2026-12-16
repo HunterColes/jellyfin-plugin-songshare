@@ -123,7 +123,7 @@ public sealed class SongShareController(ShareStore store, ILibraryManager librar
 
         var (share, song) = found;
         var nonce = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(16));
-        Response.Headers.ContentSecurityPolicy = SharePage.ContentSecurityPolicy(nonce);
+        Response.Headers.ContentSecurityPolicy = SharePage.ContentSecurityPolicy(nonce) + "; frame-ancestors 'none'"; // this rule is not allowed in a page
         return Content(
             SharePage.Render(
                 song.Name ?? string.Empty,

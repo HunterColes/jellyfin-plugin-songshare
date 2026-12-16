@@ -4,12 +4,15 @@ using System.Text;
 
 namespace Jellyfin.Plugin.SongShare;
 
-/// <summary>The page a share link opens. No script, nothing loaded from anywhere else.</summary>
+/// <summary>
+/// The page a share link opens. No script, nothing loaded from anywhere else. Its rules are sent as headers and
+/// repeated in the page, because a reverse proxy may replace the headers with its own.
+/// </summary>
 public static class SharePage
 {
     public static string ContentSecurityPolicy(string nonce) =>
         $"default-src 'none'; img-src 'self'; media-src 'self'; style-src 'nonce-{nonce}'; "
-        + "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+        + "base-uri 'none'; form-action 'none'";
 
     public static string Render(string title, string artist, string album, string mediaBase, bool hasCover, TimeSpan left, string nonce)
     {
@@ -20,6 +23,8 @@ public static class SharePage
             <!DOCTYPE html>
             <html lang="en"><head><meta charset="utf-8">
             <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta http-equiv="Content-Security-Policy" content="{{ContentSecurityPolicy(nonce)}}">
+            <meta name="referrer" content="no-referrer">
             <meta name="robots" content="noindex,nofollow">
             <title>{{E(title)}}</title>
             <meta property="og:type" content="music.song">
